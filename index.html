@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotify — redesign com CDs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000}
+body{color:#fff;font-family:Figtree,Arial,sans-serif;font-size:14px}
+a{color:#fff}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+svg{display:block}
+
+.app{height:100vh;min-height:720px;display:flex;flex-direction:column;overflow:hidden}
+
+/* topo */
+.top{height:64px;flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px) minmax(0,1fr);align-items:center;gap:16px;padding:0 8px 0 16px}
+.top-l,.top-r{display:flex;align-items:center;gap:14px}
+.top-r{justify-content:flex-end;gap:18px}
+.top-c{display:flex;align-items:center;gap:8px}
+.home{flex:none;width:48px;height:48px;border-radius:50%;background:#1f1f1f;display:grid;place-items:center}
+.search{flex:1;height:48px;border-radius:24px;background:#1f1f1f;display:flex;align-items:center;gap:12px;padding:0 16px;color:#b3b3b3}
+.search input{flex:1;min-width:0;border:0;background:transparent;outline:none;color:#fff;font:inherit;font-size:15px}
+.search .sep{width:1px;height:24px;background:#7c7c7c}
+.avatar{width:48px;height:48px;border-radius:50%;background:#1f1f1f;display:grid;place-items:center}
+.avatar span{width:32px;height:32px;border-radius:50%;background:#535353;display:grid;place-items:center;font-size:12px;font-weight:700}
+
+/* colunas */
+.cols{flex:1;min-height:0;display:flex;gap:8px;padding:0 8px}
+.panel{background:#121212;border-radius:8px}
+
+/* biblioteca */
+.lib{flex:none;width:280px;display:flex;flex-direction:column;overflow:hidden}
+.lib-head{display:flex;justify-content:space-between;align-items:center;padding:18px 16px 10px 20px}
+.lib-head h2{margin:0;font-size:16px;font-weight:700}
+.round{width:32px;height:32px;border-radius:50%;border:0;background:#1f1f1f;display:grid;place-items:center;cursor:pointer}
+.ghost{width:32px;height:32px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer}
+.chips{display:flex;gap:8px;padding:0 16px 10px}
+.chip{padding:7px 12px;border-radius:16px;background:#2a2a2a;font-size:13px}
+.recent{display:flex;justify-content:space-between;align-items:center;padding:4px 22px 6px 18px;color:#b3b3b3;font-size:13px}
+.lib-list{list-style:none;margin:0;padding:0 8px 8px;overflow:auto}
+.row{display:flex;align-items:center;gap:12px;padding:8px;border-radius:6px}
+.row:hover{background:#1f1f1f}
+.row img{flex:none;width:48px;height:48px;border-radius:4px;object-fit:cover}
+.row .t{min-width:0;display:flex;flex-direction:column;gap:3px}
+.row .t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .n{font-size:15px}
+.row .m{font-size:13px;color:#b3b3b3}
+
+/* centro */
+.main{flex:1;min-width:0;border-radius:8px;overflow:auto;background:linear-gradient(180deg,#6e0d10 0,#2a0b0c 300px,#121212 440px)}
+.main-in{padding:16px 24px 16px;display:flex;flex-direction:column;gap:24px}
+.hero{display:flex;gap:16px;background:rgba(0,0,0,.28);border-radius:8px;padding:14px}
+.hero>img{width:min(100%,440px);aspect-ratio:609/317;object-fit:cover;border-radius:6px;display:block}
+.hero-t{flex:1;min-width:200px;display:flex;flex-direction:column;gap:10px}
+.hero-who{display:flex;align-items:center;gap:12px}
+.hero-who img{width:44px;height:44px;border-radius:4px}
+.hero-who div{display:flex;flex-direction:column;gap:2px}
+.hero-t p{margin:auto 0 0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.hero-act{display:flex;align-items:center;gap:16px;margin-top:auto}
+.btn-red{padding:9px 18px;border-radius:20px;background:#E4202B;color:#fff;font-weight:700;text-decoration:none}
+.filters{display:flex;gap:8px}
+.filters span{padding:7px 14px;border-radius:16px;background:rgba(255,255,255,.1)}
+.filters .on{background:#fff;color:#000;font-weight:500}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.short{display:flex;align-items:center;gap:10px;height:48px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.08);text-decoration:none;color:#fff}
+.short:hover{background:rgba(255,255,255,.16)}
+.short img{flex:none;width:48px;height:48px;object-fit:cover}
+.short span{font-size:13px;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding-right:8px}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.sec-head h2{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em}
+.sec-head a{font-size:14px;font-weight:700;color:#b3b3b3;text-decoration:none}
+.cards{display:flex;margin:0 -12px;overflow:hidden}
+
+/* card com CD saindo da capa */
+.card{position:relative;flex:none;width:186px;padding:12px;border:0;border-radius:8px;background:transparent;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:10px}
+.card:hover{background:#1f1f1f;z-index:3}
+.card .art{position:relative;width:150px;height:150px}
+.card .slide{position:absolute;inset:5px;transform:translateX(17%);filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));transition:transform .7s cubic-bezier(.2,.75,.1,1)}
+.card:hover .slide{transform:translateX(30%) rotate(30deg)}
+.card.out .slide,.card.out:hover .slide{transform:translateX(44%) rotate(0deg)}
+.card .sleeve{position:relative;width:150px;height:150px;object-fit:cover;border-radius:4px;display:block;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.card .bare{position:absolute;inset:0;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+.card .info{display:flex;flex-direction:column;gap:4px}
+.card .n{font-size:15px;font-weight:500}
+.card .m{font-size:13px;color:#b3b3b3;line-height:1.35}
+
+/* o CD */
+.cd{position:absolute;inset:0;border-radius:50%;overflow:hidden;-webkit-mask:radial-gradient(circle,transparent 0 6.5%,#000 7%);mask:radial-gradient(circle,transparent 0 6.5%,#000 7%)}
+.cd img{width:100%;height:100%;object-fit:cover;display:block}
+.cd::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle,transparent 0 7%,rgba(196,201,208,.95) 7.5% 9%,rgba(238,240,243,.6) 9.5% 15%,rgba(160,166,174,.9) 15.5% 16.5%,transparent 17%),repeating-radial-gradient(circle,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),linear-gradient(118deg,transparent 34%,rgba(255,255,255,.24) 48%,transparent 62%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.cd.spin img{animation:cd-spin 7s linear infinite}
+@keyframes cd-spin{to{transform:rotate(360deg)}}
+
+/* painel direito */
+.right{flex:none;width:290px;overflow:auto;padding:18px 16px;display:flex;flex-direction:column;gap:16px}
+.right h2{margin:0;font-size:16px;font-weight:700}
+.big{position:relative;width:100%;aspect-ratio:1;perspective:1200px}
+.big>div{position:absolute;inset:0;transform:rotateY(-16deg) rotateX(6deg);filter:drop-shadow(0 24px 30px rgba(0,0,0,.6))}
+.pill{align-self:flex-start;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:20px;border:0;background:#2a2a2a;font-size:13px;font-weight:700;cursor:pointer}
+.np{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.np div:first-child{display:flex;flex-direction:column;gap:4px}
+.np b{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.np span{color:#b3b3b3;font-size:15px}
+.np .ic{display:flex;gap:12px;padding-top:8px}
+.right h3{margin:4px 0 0;font-size:16px;font-weight:700}
+.clips{display:flex;gap:12px;overflow:hidden}
+.clip{flex:none;width:194px;display:flex;flex-direction:column;gap:6px}
+.clip img,.clip .ph{width:194px;height:109px;object-fit:cover;border-radius:6px}
+.clip .ph{background:#0f1f14}
+.clip small{font-size:13px;color:#b3b3b3}
+.about{border-radius:8px;background:#242424;padding:16px;font-size:16px;font-weight:700}
+
+/* player */
+.player{height:80px;flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);align-items:center;gap:16px;padding:0 16px}
+.p-l{display:flex;align-items:center;gap:14px;min-width:0}
+.mini{position:relative;flex:none;width:56px;height:56px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+.p-l .t{min-width:0;display:flex;flex-direction:column;gap:3px}
+.p-l .t small{font-size:12px;color:#b3b3b3}
+.p-c{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ctrls{display:flex;align-items:center;gap:18px}
+.ib{width:32px;height:32px;border:0;background:transparent;cursor:pointer;color:#b3b3b3;display:grid;place-items:center}
+.ib:hover{color:#fff}
+.play{width:36px;height:36px;border-radius:50%;border:0;background:#fff;cursor:pointer;display:grid;place-items:center}
+.prog{width:100%;display:flex;align-items:center;gap:8px;font-size:12px;color:#b3b3b3;font-variant-numeric:tabular-nums}
+.bar{flex:1;height:4px;border-radius:2px;background:#4d4d4d}
+.bar i{display:block;height:4px;border-radius:2px;background:#fff}
+.p-r{display:flex;justify-content:flex-end;align-items:center;gap:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:1100px){.right{display:none}}
+@media (max-width:820px){.lib{display:none}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{flex-direction:column}.top{grid-template-columns:auto 1fr auto}.top-l{display:none}.player{grid-template-columns:1fr auto}.p-r{display:none}}
+@media (prefers-reduced-motion:reduce){.cd.spin img{animation:none}.card .slide{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="top-l">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6a6a6a" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6a6a6a" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </div>
+    <div class="top-c">
+      <a href="#" class="home" aria-label="Início"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 3l9 7.5V21h-6v-6H9v6H3V10.5z"/></svg></a>
+      <label class="search">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <span class="sr">Buscar</span>
+        <input type="search" placeholder="O que você quer ouvir?">
+        <span class="sep"></span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="1.8" aria-hidden="true"><path d="M4 9h16v11H4zM6 6h12M8 3h8M9 13h6"/></svg>
+      </label>
+    </div>
+    <div class="top-r">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="2" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M18 14a5 5 0 013.5 6"/></svg>
+      <span class="avatar" aria-label="Perfil de Jaime Gabriel"><span>JG</span></span>
+    </div>
+  </header>
+
+  <div class="cols">
+    <aside class="panel lib" aria-label="Sua Biblioteca">
+      <div class="lib-head">
+        <h2>Sua Biblioteca</h2>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="round" aria-label="Criar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button class="ghost" aria-label="Expandir"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
+        </div>
+      </div>
+      <div class="chips"><span class="chip">Playlists</span><span class="chip">Podcasts</span><span class="chip" style="color:#b3b3b3">Álbuns</span></div>
+      <div class="recent">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <span>Recentes</span>
+      </div>
+      <ul class="lib-list" id="lib"></ul>
+    </aside>
+
+    <main class="main">
+      <div class="main-in">
+        <section class="hero" aria-label="Destaque">
+          <img src="covers/funk-banner.jpg" alt="Funk Hits — playlist com as mais tocadas">
+          <div class="hero-t">
+            <div class="hero-who">
+              <img src="covers/umusic.jpg" alt="">
+              <div><span style="font-size:16px;font-weight:500">UMUSICPLAY</span><span style="font-size:13px;color:#b3b3b3">Aviso</span></div>
+            </div>
+            <p>solta o play aqui!</p>
+            <div class="hero-act">
+              <a href="#" class="btn-red">Ouça agora</a>
+              <span aria-hidden="true" style="color:#b3b3b3;font-size:20px;letter-spacing:2px">···</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="filters"><span class="on">Tudo</span><span>Música</span><span>Podcasts</span></div>
+
+        <div class="grid4" id="shortcuts"></div>
+
+        <section aria-label="Suas músicas estão com saudade">
+          <div class="sec-head">
+            <h2>Suas músicas estão com saudade</h2>
+            <a href="#">Mostrar tudo</a>
+          </div>
+          <div class="cards" id="cards"></div>
+        </section>
+      </div>
+    </main>
+
+    <aside class="panel right" aria-label="Tocando agora">
+      <h2>Rock</h2>
+      <div class="big"><div><div class="cd" data-spin><img src="covers/fallen.jpg" alt="Capa de Fallen, Evanescence"></div></div></div>
+      <button class="pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>Mudar para vídeo
+      </button>
+      <div class="np">
+        <div><b>Bring Me To Life</b><span>Evanescence</span></div>
+        <div class="ic">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        </div>
+      </div>
+      <h3>Videoclipes relacionados</h3>
+      <div class="clips">
+        <div class="clip"><img src="covers/immortal.jpg" alt="Videoclipe de My Immortal"><span>My Immortal</span><small>Evanescence</small></div>
+        <div class="clip"><div class="ph"></div><span>Going Under</span><small>Evanescence</small></div>
+      </div>
+      <div class="about">Sobre o artista</div>
+    </aside>
+  </div>
+
+  <footer class="player">
+    <div class="p-l">
+      <div class="mini"><div class="cd" data-spin><img src="covers/fallen.jpg" alt="Fallen"></div></div>
+      <div class="t"><span>Bring Me To Life</span><small>Videoclipe • Evanescence</small></div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+    </div>
+    <div class="p-c">
+      <div class="ctrls">
+        <button class="ib" aria-label="Aleatório"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h4l10 12h4M3 18h4l3-3.6M14 9.6L17 6h4M18 3l3 3-3 3M18 15l3 3-3 3"/></svg></button>
+        <button class="ib" aria-label="Anterior"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button class="play" id="play" aria-label="Pausar">
+          <svg id="ic-pause" width="14" height="14" viewBox="0 0 24 24" fill="#000" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+          <svg id="ic-play" width="14" height="14" viewBox="0 0 24 24" fill="#000" aria-hidden="true" style="display:none"><path d="M7 4l13 8-13 8z"/></svg>
+        </button>
+        <button class="ib" aria-label="Próxima"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+        <button class="ib" aria-label="Repetir"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11V9a3 3 0 013-3h13M17 3l3 3-3 3M20 13v2a3 3 0 01-3 3H4M7 21l-3-3 3-3"/></svg></button>
+      </div>
+      <div class="prog"><span>3:05</span><div class="bar"><i style="width:83%"></i></div><span>3:43</span></div>
+    </div>
+    <div class="p-r">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="2" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6"/></svg>
+      <div class="bar" style="flex:none;width:92px"><i style="width:62%"></i></div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="2" aria-hidden="true"><path d="M4 4h6M4 4v6M20 20h-6M20 20v-6"/></svg>
+    </div>
+  </footer>
+</div>
+
+<script>
+const LIB = [
+  ['Músicas curtidas', 'Playlist • Jaime Gabriel', 'lib-curtidas'],
+  ['Rock', 'Playlist mixada • Jaime Gabriel', 'lib-rock'],
+  ['.', 'Playlist • Jaime Gabriel', 'lib-ponto'],
+  ['Jovens Adventistas', 'Playlist • Wensel Lucas', 'lib-jovens'],
+  ['Clássicas Brasileiras', 'Playlist • RiqueHG', 'lib-classicas'],
+  ['Top 100 Greatest Songs of All Time', 'Playlist • IndieMassive Hits', 'lib-top100'],
+  ['sópa góds', 'Playlist • gskopel', 'lib-sopa'],
+  ['Minha playlist', 'Playlist • Jaime Gabriel', 'lib-minha'],
+  ['Comeblack', 'Álbum • Scorpions', 'lib-comeblack']
+];
+const SHORTCUTS = [
+  ['Jovens Adventistas', 'lib-jovens'], ['3D (AirPods Pro)', 'sc-airpods'],
+  ['.', 'lib-ponto'], ['Rock', 'lib-rock'],
+  ['Top 100 Greatest Songs of All Time', 'lib-top100'], ['esse foi o meu último beijo..', 'sc-beijo'],
+  ['Tame Impala', 'sc-tame'], ['Tom Jobim', 'sc-jobim']
+];
+// [nome, descrição, imagem, é artista (disco sem capa)]
+const CARDS = [
+  ['Mix Sertanejo', 'Feito para Jaime Gabriel', 'mix-1', false],
+  ['Rock', 'Playlist mixada • Jaime Gabriel', 'mix-2', false],
+  ['Clássicas Brasileiras', 'Playlist • RiqueHG', 'mix-3', false],
+  ['Greatest Hits', 'Álbum • Queen', 'mix-4', false],
+  ['[Nome do artista]', 'Artista', 'mix-5', true]
+];
+
+const img = (id) => `covers/${id}.jpg`;
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+document.getElementById('lib').innerHTML = LIB.map(([n, m, id]) => `
+  <li class="row"><img src="${img(id)}" alt="">
+    <div class="t"><span class="n">${esc(n)}</span><span class="m">${esc(m)}</span></div></li>`).join('');
+
+document.getElementById('shortcuts').innerHTML = SHORTCUTS.map(([n, id]) => `
+  <a href="#" class="short"><img src="${img(id)}" alt=""><span>${esc(n)}</span></a>`).join('');
+
+document.getElementById('cards').innerHTML = CARDS.map(([n, m, id, artist], k) => `
+  <button class="card" data-k="${k}" data-artist="${artist}">
+    <div class="art">${artist
+      ? `<div class="bare"><div class="cd"><img src="${img(id)}" alt=""></div></div>`
+      : `<div class="slide"><div class="cd"><img src="${img(id)}" alt=""></div></div>
+         <img class="sleeve" src="${img(id)}" alt="">`}
+    </div>
+    <div class="info"><span class="n">${esc(n)}</span><span class="m">${esc(m)}</span></div>
+  </button>`).join('');
+
+let playing = true;
+let picked = 3; // card que começa com o CD fora da capa
+
+function render() {
+  document.querySelectorAll('[data-spin]').forEach((el) => el.classList.toggle('spin', playing));
+  document.querySelectorAll('.card').forEach((card) => {
+    const k = Number(card.dataset.k);
+    const isArtist = card.dataset.artist === 'true';
+    const on = k === picked;
+    card.classList.toggle('out', on && !isArtist);
+    card.querySelector('.cd').classList.toggle('spin', on && playing);
+    card.setAttribute('aria-label', `${card.querySelector('.n').textContent} — ${on ? 'guardar o CD' : 'tirar o CD da capa'}`);
+  });
+  const btn = document.getElementById('play');
+  btn.setAttribute('aria-label', playing ? 'Pausar' : 'Tocar');
+  document.getElementById('ic-pause').style.display = playing ? '' : 'none';
+  document.getElementById('ic-play').style.display = playing ? 'none' : '';
+}
+
+document.getElementById('cards').addEventListener('click', (e) => {
+  const card = e.target.closest('.card');
+  if (!card) return;
+  const k = Number(card.dataset.k);
+  picked = picked === k ? -1 : k;
+  render();
+});
+document.getElementById('play').addEventListener('click', () => { playing = !playing; render(); });
+document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+
+render();
+</script>
+</body>
+</html>
